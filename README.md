@@ -2,9 +2,9 @@
 
 A Modern C++ Library for Type-Safe Hardware Data Modeling
 
-BitSchema is a self-contained C++ library that redefines hardware interface data definition. Moving beyond the limitations of SystemC `sc_int`, BitSchema provides a native, type-safe framework for modeling bit-accurate data structures---including nested structs, unions, enums, and arrays---directly within C++.
+BitSchema is a self-contained C++ library that redefines hardware interface data definition. Moving beyond the limitations of SystemC `sc_int`, BitSchema provides a native, type-safe framework for modeling bit-accurate data structures—including nested structs, unions, enums, and arrays—directly within C++.
 
-## Core features
+## Core Features
 
 - **Self-Explanatory Layouts**: Define your hardware registers and data frames using C++17 syntax that serves as its own documentation.
 - **Single Source of Truth**: Eliminate the overhead of external DSLs (YAML, CSV) and custom generators. Define your hardware layouts directly in C++ using a familiar, expressive syntax that serves as the definitive specification.
@@ -15,14 +15,19 @@ BitSchema is a self-contained C++ library that redefines hardware interface data
 
 ## Components
 
-All components are under namespace `bitschema`, and the file paths mentioned below are relative to the `bitschema` folder.
+All components are under the namespace `bitschema`.
 
-### Types (`types.hpp`)
+### Types
 
-* `Int<bits, sign>` (`types/int.hpp`): Integer with configurable bit width and signedness. (Large integers are TODO, and will use GMP).
+- [**`Int<bits, sign>`**](file:///home/johnjohnlin/workspace/bitschema/bitschema/types/Int.md): A bit-accurate integer type supporting configurable width and signedness (normal integers $\le$ 64 bits, big integers $>$ 64 bits).
+- **Aliases**:
+  - `UInt<N>` is defined as `Int<N, false>` (Unsigned integer).
+  - `SInt<N>` is defined as `Int<N, true>` (Signed integer).
+  - `Logic` is defined as `Int<1, false>` (Single-bit flag).
 
 ## Example
-To express a SystemVerilog struct:
+
+To express a SystemVerilog packed struct:
 
 ```systemverilog
 enum logic[1:0] {
@@ -38,7 +43,8 @@ typedef struct packed {
 } StatusInfo;
 ```
 
-In BitSchema, it can be expressed as:
+In BitSchema, it is expressed as:
+
 ```cpp
 #include "bitschema/bitschema.hpp"
 
@@ -55,7 +61,7 @@ BITSCHEMA_ENUM(Status, 2) {
 };
 
 BITSCHEMA_STRUCT(StatusInfo) {
-   Int<4> id[2]; // [1] is MSB, just like Verilog
+   Int<4> id[2]; // id[1] is MSB, matching SystemVerilog layout
    Int<12> data;
    Status status;
 
@@ -63,5 +69,16 @@ BITSCHEMA_STRUCT(StatusInfo) {
    BITSCHEMA_STRUCT_MEMBERS(id, data, status)
 };
 
-constexpr unsigned N = Bits<StatusInfo>(); // N = 4*2+12+2 = 22
+constexpr unsigned N = Bits<StatusInfo>(); // N = 4*2 + 12 + 2 = 22
+```
+
+## Build & Integration
+
+### Developer Build
+
+BitSchema uses standard CMake. To configure and compile:
+
+```bash
+cmake -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON build
+cmake --build build
 ```
