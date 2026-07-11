@@ -1,11 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Yu-Sheng Lin
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: BSL-1.0
 // direct include
 #include "bitschema/types/Int.h"
+#include "bitschema/types/common.h"
 // C system headers
 // C++ standard library headers
-#include <type_traits>
 #include <cstdint>
+#include <type_traits>
 // Other libraries' .h files.
 #include <gtest/gtest.h>
 // Your project's .h files.
@@ -13,6 +14,20 @@
 namespace bs = bitschema;
 
 TEST(IntCtor, StaticAssert) {
+	// clang-format off
+	static_assert(bs::GetTypeCategory_v<bs::Logic> == bs::TypeCategory::eInt);
+	static_assert(bs::GetArrayCategory_v<bs::Logic> == bs::ArrayCategory::eScalar);
+
+	// No storage waste
+	static_assert(sizeof(bs::Int<7, false>) == 1);
+	static_assert(sizeof(bs::Int<8, false>) == 1);
+	static_assert(sizeof(bs::Int<9, false>) == 2);
+	static_assert(sizeof(bs::Int<20, false>) == 4);
+	static_assert(sizeof(bs::Int<32, false>) == 4);
+	static_assert(sizeof(bs::Int<33, false>) == 8);
+	static_assert(sizeof(bs::Int<70, false>) == 16);
+	static_assert(sizeof(bs::Int<150, false>) == 24);
+
 	// public static constexpr properties
 	static_assert(bs::Int<8, false>::num_bits == 8, "bs::Int<8, false>::num_bits mismatch");
 	static_assert(bs::Int<8, false>::is_signed == false, "bs::Int<8, false>::is_signed mismatch");
@@ -21,6 +36,9 @@ TEST(IntCtor, StaticAssert) {
 	static_assert(bs::Int<128, true>::num_bits == 128, "bs::Int<128, true>::num_bits mismatch");
 	static_assert(bs::Int<128, true>::is_signed == true, "bs::Int<128, true>::is_signed mismatch");
 	static_assert(bs::Int<128, true>::num_words == 2, "bs::Int<128, true>::num_words mismatch");
+
+	static_assert(bs::Int<8, false>::is_bigint == false, "bs::Int<8, false>::is_bigint mismatch");
+	static_assert(bs::Int<128, true>::is_bigint == true, "bs::Int<128, true>::is_bigint mismatch");
 
 	static_assert(std::is_same_v<typename bs::Int<8, false>::stype, uint8_t>, "bs::Int<8, false>::stype mismatch");
 	static_assert(std::is_same_v<typename bs::Int<8, true>::stype, uint8_t>, "bs::Int<8, true>::stype mismatch");
@@ -48,6 +66,8 @@ TEST(IntCtor, StaticAssert) {
 	static_assert(std::is_same_v<bs::UInt<8>, bs::Int<8, false>>, "bs::UInt alias mismatch");
 	static_assert(std::is_same_v<bs::SInt<8>, bs::Int<8, true>>, "bs::SInt alias mismatch");
 	static_assert(std::is_same_v<bs::Logic, bs::Int<1, false>>, "bs::Logic alias mismatch");
+
+	// clang-format on
 }
 
 TEST(IntCtor, DefaultConstructor) {
@@ -70,7 +90,8 @@ TEST(IntCtor, ValueConstructorNormal) {
 	bs::Int<8, false> val_u8(42);
 	EXPECT_EQ(val_u8.v[0], 42);
 
-	// Signed 3-bit normal integer (stored as -5 % 16 = 11) -> Wait, 4 bits signed fits -8 to 7. -5 in 4-bit two's complement is 11 (0b1011).
+	// Signed 3-bit normal integer (stored as -5 % 16 = 11) -> Wait, 4 bits signed fits -8 to 7. -5
+	// in 4-bit two's complement is 11 (0b1011).
 	bs::Int<4, true> val_s4(-5);
 	EXPECT_EQ(val_s4.v[0], 11);
 
@@ -79,14 +100,13 @@ TEST(IntCtor, ValueConstructorNormal) {
 	EXPECT_EQ(val_s8.v[0], static_cast<uint8_t>(-5));
 }
 
-TEST(IntCtor, DISABLED_ValueConstructorBig) {
-}
+TEST(IntCtor, DISABLED_ValueConstructorBig) {}
 
 TEST(IntCtor, clear_invalid_msb) {
 	// 5-bit integer fits in a uint8_t (stype).
 	// Valid bits are bits 0 to 4. Bits 5, 6, 7 are invalid and should be zeroed.
 	bs::Int<5, false> val;
-	val.v[0] = 0b11111111; // taint the backing word
+	val.v[0] = 0b11111111;  // taint the backing word
 	val.clear_invalid_msb();
 	EXPECT_EQ(val.v[0], 0b00011111);
 
@@ -95,8 +115,8 @@ TEST(IntCtor, clear_invalid_msb) {
 	// Word 1 has 1 valid bit (bit 64). Bits 1-63 of word 1 are invalid.
 	bs::Int<65, false> val_big;
 	val_big.v[0] = 0xFFFFFFFFFFFFFFFFULL;
-	val_big.v[1] = 0xFFFFFFFFFFFFFFFFULL; // taint word 1
+	val_big.v[1] = 0xFFFFFFFFFFFFFFFFULL;  // taint word 1
 	val_big.clear_invalid_msb();
 	EXPECT_EQ(val_big.v[0], 0xFFFFFFFFFFFFFFFFULL);
-	EXPECT_EQ(val_big.v[1], 0x1ULL); // only bit 0 of word 1 (which is bit 64) is kept
+	EXPECT_EQ(val_big.v[1], 0x1ULL);  // only bit 0 of word 1 (which is bit 64) is kept
 }

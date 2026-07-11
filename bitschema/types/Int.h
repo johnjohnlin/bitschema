@@ -1,7 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Yu-Sheng Lin
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: BSL-1.0
 #pragma once
 // direct include
+#include "bitschema/common/bs_assertion.h"
+#include "bitschema/types/common.h"
 // C system headers
 // C++ standard library headers
 #include <cstddef>
@@ -12,178 +14,127 @@
 
 namespace bitschema {
 
-template <std::size_t num_bits_, bool is_signed_ = false>
+namespace detail {
+
+// clang-format off
+constexpr size_t num_bits_to_rank(size_t num_bits) noexcept
+{
+	if (num_bits <= 8) return 0;
+	if (num_bits <= 16) return 1;
+	if (num_bits <= 32) return 2;
+	return 3;
+}
+
+template <size_t Rank, bool IsSigned = false> struct get_ranked_type;
+template <> struct get_ranked_type<0, false> { using type = uint8_t; };
+template <> struct get_ranked_type<1, false> { using type = uint16_t; };
+template <> struct get_ranked_type<2, false> { using type = uint32_t; };
+template <> struct get_ranked_type<3, false> { using type = uint64_t; };
+template <> struct get_ranked_type<0, true> { using type = int8_t; };
+template <> struct get_ranked_type<1, true> { using type = int16_t; };
+template <> struct get_ranked_type<2, true> { using type = int32_t; };
+template <> struct get_ranked_type<3, true> { using type = int64_t; };
+// clang-format on
+
+}  // namespace detail
+
+template <size_t num_bits_, bool is_signed_ = false>
 class Int {
+	static_assert(num_bits_ != 0);
+
 public:
-	// Static constexpr Members
-	static constexpr std::size_t num_bits = num_bits_;
+	// Static constexpr members
+	static constexpr size_t num_bits = num_bits_;
 	static constexpr bool is_signed = is_signed_;
-	static constexpr std::size_t num_words = (num_bits + 63) / 64;
+	static constexpr size_t num_words = (num_bits + 63) / 64;
+	static constexpr TypeCategory bitschema_type = TypeCategory::eInt;
+
+	// Member function version
+	// clang-format off
+	constexpr size_t get_num_bits() const noexcept { return num_bits; }
+	constexpr bool get_is_signed() const noexcept { return is_signed; }
+	constexpr size_t get_num_words() const noexcept { return num_words; }
+	// clang-format on
 
 	// Typedefs
-	using stype = std::conditional_t<
-		(num_bits <= 8), uint8_t,
-		std::conditional_t<
-			(num_bits <= 16), uint16_t,
-			std::conditional_t<
-				(num_bits <= 32), uint32_t,
-				uint64_t
-			>
-		>
-	>;
+	using stype =
+		typename detail::get_ranked_type<detail::num_bits_to_rank(num_bits_), false>::type;
 
-	// Unstable Static constexpr Members
-	static constexpr stype valid_bits_in_msb = []() {
-		constexpr std::size_t word_bits = sizeof(stype) * 8;
-		constexpr std::size_t rem = num_bits % word_bits;
-		if (rem == 0) {
-			return static_cast<stype>(~stype(0));
-		} else {
-			return static_cast<stype>((stype(1) << rem) - 1);
-		}
-	}();
+	static constexpr stype valid_bits_in_msb =
+		stype(-1) >> (num_words * 8 * sizeof(stype) - num_bits);
 
-	// Storage
+	static constexpr bool is_big_int = num_bits > 64;
+	static constexpr bool is_bigint = is_big_int;
+
+	// Storage (this is the only storage)
 	stype v[num_words];
 
 	// Constructors
-	constexpr Int() noexcept : v{} {}
+	// clang-format off
+	Int() noexcept : v{} { }
+	Int(const Int&) = default;
+	explicit Int(stype val) noexcept : v{val} { clear_invalid_msb(); }
+	// clang-format on
 
-	template <typename T, typename = std::enable_if_t<std::is_integral_v<T>>>
-	constexpr explicit Int(T val) noexcept : v{} {
-		v[0] = static_cast<stype>(val);
-		if constexpr (std::is_signed_v<T>) {
-			if constexpr (num_words > 1) {
-				if constexpr (is_signed) {
-					if (val < 0) {
-						for (std::size_t i = 1; i < num_words; ++i) {
-							v[i] = ~uint64_t(0);
-						}
-					}
-				}
-			}
-		}
-		clear_invalid_msb();
+	// Copy
+	template <bool other_signed>
+	void Assign(const Int<num_bits, other_signed> &rhs) {
+		std::copy(std::begin(rhs.v), std::end(rhs.v), std::begin(v));
 	}
 
-	// Getter functions
-	constexpr std::size_t get_num_bits() const noexcept { return num_bits; }
-	constexpr bool get_is_signed() const noexcept { return is_signed; }
-	constexpr std::size_t get_num_words() const noexcept { return num_words; }
+	constexpr void clear_invalid_msb() noexcept { v[num_words - 1] &= valid_bits_in_msb; }
 
-	// Member functions
-	constexpr void clear_invalid_msb() noexcept {
-		v[num_words - 1] &= valid_bits_in_msb;
-	}
-
-	// Bit-level member functions
-	template <std::size_t MSB, std::size_t LSB>
-	constexpr Int<MSB - LSB + 1, false> slice() const noexcept {
-		static_assert(MSB >= LSB, "MSB must be >= LSB");
-		static_assert(MSB < num_bits, "MSB out of bounds");
-		
-		Int<MSB - LSB + 1, false> result;
-		constexpr std::size_t result_bits = MSB - LSB + 1;
-		
-		for (std::size_t i = 0; i < result_bits; ++i) {
-			std::size_t src_bit_idx = LSB + i;
-			std::size_t src_word = src_bit_idx / (sizeof(stype) * 8);
-			std::size_t src_bit = src_bit_idx % (sizeof(stype) * 8);
-			
-			std::size_t dst_word = i / (sizeof(typename Int<result_bits, false>::stype) * 8);
-			std::size_t dst_bit = i % (sizeof(typename Int<result_bits, false>::stype) * 8);
-			
-			if ((v[src_word] >> src_bit) & 1) {
-				result.v[dst_word] |= (typename Int<result_bits, false>::stype(1) << dst_bit);
-			}
-		}
-		return result;
-	}
-
-	template <std::size_t other_bits, bool other_signed>
-	constexpr Int<num_bits + other_bits, false> concat(const Int<other_bits, other_signed>& other) const noexcept {
-		Int<num_bits + other_bits, false> result;
-		using RType = Int<num_bits + other_bits, false>;
-		
-		// Copy other to lower bits (LSB)
-		for (std::size_t i = 0; i < other_bits; ++i) {
-			std::size_t src_word = i / (sizeof(typename Int<other_bits, other_signed>::stype) * 8);
-			std::size_t src_bit = i % (sizeof(typename Int<other_bits, other_signed>::stype) * 8);
-			
-			std::size_t dst_word = i / (sizeof(typename RType::stype) * 8);
-			std::size_t dst_bit = i % (sizeof(typename RType::stype) * 8);
-			
-			if ((other.v[src_word] >> src_bit) & 1) {
-				result.v[dst_word] |= (typename RType::stype(1) << dst_bit);
-			}
-		}
-		
-		// Copy this to upper bits (MSB)
-		for (std::size_t i = 0; i < num_bits; ++i) {
-			std::size_t src_word = i / (sizeof(stype) * 8);
-			std::size_t src_bit = i % (sizeof(stype) * 8);
-			
-			std::size_t dst_bit_idx = other_bits + i;
-			std::size_t dst_word = dst_bit_idx / (sizeof(typename RType::stype) * 8);
-			std::size_t dst_bit = dst_bit_idx % (sizeof(typename RType::stype) * 8);
-			
-			if ((v[src_word] >> src_bit) & 1) {
-				result.v[dst_word] |= (typename RType::stype(1) << dst_bit);
-			}
-		}
-		
-		return result;
-	}
-
-	template <std::size_t num_bits_sliced>
-	constexpr Int<num_bits_sliced, false> get_slice(std::size_t offset) const noexcept {
+	template <size_t num_bits_sliced>
+	auto get_slice(size_t offset) const noexcept {
+		BS_DCHECK_LE(offset + num_bits_sliced, num_bits);
 		Int<num_bits_sliced, false> result;
-		using RType = Int<num_bits_sliced, false>;
-		
-		for (std::size_t i = 0; i < num_bits_sliced; ++i) {
-			std::size_t src_bit_idx = offset + i;
-			if (src_bit_idx >= num_bits) break;
-			
-			std::size_t src_word = src_bit_idx / (sizeof(stype) * 8);
-			std::size_t src_bit = src_bit_idx % (sizeof(stype) * 8);
-			
-			std::size_t dst_word = i / (sizeof(typename RType::stype) * 8);
-			std::size_t dst_bit = i % (sizeof(typename RType::stype) * 8);
-			
-			if ((v[src_word] >> src_bit) & 1) {
-				result.v[dst_word] |= (typename RType::stype(1) << dst_bit);
-			}
+		if constexpr (is_bigint) {
+			// Not implemented
+		} else {
+			result.v[0] = v[0] >> offset;
+			result.clear_invalid_msb();
 		}
 		return result;
 	}
 
-	template <std::size_t other_bits, bool other_signed>
-	constexpr void set_slice(const Int<other_bits, other_signed>& src, std::size_t offset) noexcept {
-		for (std::size_t i = 0; i < other_bits; ++i) {
-			std::size_t dst_bit_idx = offset + i;
-			if (dst_bit_idx >= num_bits) break;
-			
-			std::size_t src_word = i / (sizeof(typename Int<other_bits, other_signed>::stype) * 8);
-			std::size_t src_bit = i % (sizeof(typename Int<other_bits, other_signed>::stype) * 8);
-			
-			std::size_t dst_word = dst_bit_idx / (sizeof(stype) * 8);
-			std::size_t dst_bit = dst_bit_idx % (sizeof(stype) * 8);
-			
-			v[dst_word] &= ~(stype(1) << dst_bit);
-			if ((src.v[src_word] >> src_bit) & 1) {
-				v[dst_word] |= (stype(1) << dst_bit);
-			}
+	void clear_slice(size_t num_bits_to_clear, size_t offset) noexcept {
+		if (num_bits_to_clear == 0) {
+			return;
+		}
+		BS_DCHECK_LE(offset + num_bits_to_clear, num_bits);
+		if constexpr (is_bigint) {
+			// TODO
+		} else {
+			stype mask = -1;
+			mask <<= num_bits_to_clear;
+			mask = ~mask;
+			mask <<= offset;
+			v[0] &= ~mask;
+		}
+	}
+
+	template <size_t other_bits, bool other_signed>
+	void set_slice_cleared(const Int<other_bits, other_signed> &src, size_t offset) noexcept {
+		BS_DCHECK_LE(offset + other_bits, num_bits);
+		if constexpr (is_bigint) {
+			// TODO
+		} else {
+			v[0] |= (static_cast<stype>(src.v[0]) << offset);
 		}
 		clear_invalid_msb();
+	}
+
+	template <size_t other_bits, bool other_signed>
+	void set_slice(const Int<other_bits, other_signed> &src, size_t offset) noexcept {
+		clear_slice(other_bits, offset);
+		set_slice_cleared(src, offset);
 	}
 };
 
-template <std::size_t num_bits_>
-using UInt = Int<num_bits_, false>;
-
-template <std::size_t num_bits_>
-using SInt = Int<num_bits_, true>;
-
+template <size_t num_bits>
+using UInt = Int<num_bits, false>;
+template <size_t num_bits>
+using SInt = Int<num_bits, true>;
 using Logic = Int<1, false>;
 
 }  // namespace bitschema
