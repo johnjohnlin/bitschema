@@ -6,4 +6,7 @@
 // C++ standard library headers
 // Other libraries' .h files.
 // Your project's .h files.
+#include "bitschema/types/Array.h"
 #include "bitschema/types/Int.h"
+#include "bitschema/types/Struct.h"
+#include "bitschema/types/common.h"

@@ -6,9 +6,9 @@
 #include "bitschema/types/common.h"
 // C system headers
 // C++ standard library headers
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
-#include <type_traits>
 // Other libraries' .h files.
 // Your project's .h files.
 
@@ -47,7 +47,10 @@ public:
 	static constexpr size_t num_bits = num_bits_;
 	static constexpr bool is_signed = is_signed_;
 	static constexpr size_t num_words = (num_bits + 63) / 64;
-	static constexpr TypeCategory bitschema_type = TypeCategory::eInt;
+	struct bitschema_traits {
+		static constexpr TypeCategory type_category = TypeCategory::eInt;
+		static constexpr size_t num_bits = num_bits_;
+	};
 
 	// Member function version
 	// clang-format off

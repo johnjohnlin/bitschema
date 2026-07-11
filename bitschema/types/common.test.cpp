@@ -13,17 +13,26 @@ namespace bs = bitschema;
 
 namespace {
 
-struct DummyStruct {
-	static constexpr bs::TypeCategory bitschema_type = bs::TypeCategory::eStruct;
+// Mock types using bitschema_traits nested struct
+struct DummyTraitsStruct {
+	struct bitschema_traits {
+		static constexpr bs::TypeCategory type_category = bs::TypeCategory::eStruct;
+	};
 };
-struct DummyEnum {
-	static constexpr bs::TypeCategory bitschema_type = bs::TypeCategory::eEnum;
+struct DummyTraitsEnum {
+	struct bitschema_traits {
+		static constexpr bs::TypeCategory type_category = bs::TypeCategory::eEnum;
+	};
 };
-struct DummyUnion {
-	static constexpr bs::TypeCategory bitschema_type = bs::TypeCategory::eUnion;
+struct DummyTraitsUnion {
+	struct bitschema_traits {
+		static constexpr bs::TypeCategory type_category = bs::TypeCategory::eUnion;
+	};
 };
-struct DummyInt {
-	static constexpr bs::TypeCategory bitschema_type = bs::TypeCategory::eInt;
+struct DummyTraitsInt {
+	struct bitschema_traits {
+		static constexpr bs::TypeCategory type_category = bs::TypeCategory::eInt;
+	};
 };
 
 }  // namespace
@@ -45,9 +54,9 @@ TEST(Common, StaticAssertion) {
 	// 4. Verify TypeCategory for non-BitSchema types (default eInvalid)
 	static_assert(bs::GetTypeCategory_v<int> == bs::TypeCategory::eInvalid);
 
-	// 5. Verify TypeCategory for types with nested bitschema_type member
-	static_assert(bs::GetTypeCategory_v<DummyStruct> == bs::TypeCategory::eStruct);
-	static_assert(bs::GetTypeCategory_v<DummyEnum> == bs::TypeCategory::eEnum);
-	static_assert(bs::GetTypeCategory_v<DummyUnion> == bs::TypeCategory::eUnion);
-	static_assert(bs::GetTypeCategory_v<DummyInt> == bs::TypeCategory::eInt);
+	// 5. Verify TypeCategory for types with nested bitschema_traits struct
+	static_assert(bs::GetTypeCategory_v<DummyTraitsStruct> == bs::TypeCategory::eStruct);
+	static_assert(bs::GetTypeCategory_v<DummyTraitsEnum> == bs::TypeCategory::eEnum);
+	static_assert(bs::GetTypeCategory_v<DummyTraitsUnion> == bs::TypeCategory::eUnion);
+	static_assert(bs::GetTypeCategory_v<DummyTraitsInt> == bs::TypeCategory::eInt);
 }

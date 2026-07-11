@@ -71,7 +71,7 @@ constexpr TypeCategory GetTypeCategory_v = GetTypeCategory<T>::value;
 ### Behavior of `GetTypeCategory_v<T>`
 
 1. **Precondition**: `GetArrayCategory_v<T>` must be `ArrayCategory::eScalar`. If not, the behavior is unspecified.
-2. If the unqualified type has a nested `constexpr static bitschema::TypeCategory bitschema_type;` member, returns its value.
+2. If the unqualified type has a nested class/struct `bitschema_traits` containing a `constexpr static bitschema::TypeCategory type_category;` member, returns its value.
 3. Otherwise, returns `TypeCategory::eInvalid`.
 
 ### Example Usage

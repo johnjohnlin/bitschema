@@ -17,6 +17,15 @@ A Modern C++ Library for Type-Safe Hardware Data Modeling. Replaces SystemC `sc_
 - `bitschema::operators`
   - [`Concat`, `Unconcat`](./bitschema/operators/Concat.md)
 
+### Type & Struct Traits
+To minimize namespace pollution of user-defined structs, all BitSchema types must define a nested `bitschema_traits` structure containing metadata:
+```cpp
+struct bitschema_traits {
+	static constexpr TypeCategory type_category;
+	static constexpr size_t num_bits;
+};
+```
+
 ## Example
 SystemVerilog:
 ```systemverilog
@@ -37,21 +46,18 @@ BitSchema:
 #include "bitschema/bitschema.hpp"
 using namespace bitschema;
 
-BITSCHEMA_ENUM(Status, 2) {
+struct Status {
 	enum etype { eOk = 0b00, eFail = 0b01, eRetry = 0b10 };
-	BITSCHEMA_ENUM_CTOR(Status)
 	BITSCHEMA_ENUM_MEMBERS(eOk, eFail, eRetry)
 };
 
-BITSCHEMA_STRUCT(StatusInfo) {
+struct StatusInfo {
 	Int<4> id[2]; // id[1] is MSB
 	Int<12> data;
 	Status status;
-
-	BITSCHEMA_STRUCT_CTOR(StatusInfo)
 	BITSCHEMA_STRUCT_MEMBERS(id, data, status)
 };
-constexpr unsigned N = Bits<StatusInfo>(); // 22
+constexpr size_t N = Bits<StatusInfo>(); // 22
 ```
 
 ## Build

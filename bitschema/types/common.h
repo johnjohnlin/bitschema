@@ -56,8 +56,8 @@ struct GetTypeCategory {
 };
 
 template <typename T>
-struct GetTypeCategory<T, std::void_t<decltype(T::bitschema_type)>> {
-	static constexpr TypeCategory value = T::bitschema_type;
+struct GetTypeCategory<T, std::void_t<decltype(T::bitschema_traits::type_category)>> {
+	static constexpr TypeCategory value = T::bitschema_traits::type_category;
 };
 
 template <typename T>
