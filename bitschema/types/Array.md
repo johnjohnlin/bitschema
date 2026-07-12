@@ -11,17 +11,37 @@ Array only has one function returning a type.
 ```cpp
 namespace bitschema {
 
-template <typename T> struct GetArrayTraits;
-also GetArrayTraits_t;
+// Primary template (Dims... is used internally for accumulation)
+// User shall only use GetArrayTraits<T>
+template <typename T, std::size_t... Dims>
+struct GetArrayTraits;
+
+// Public alias template for querying array traits
+template <typename T>
+using GetArrayTraits_t = typename GetArrayTraits<T>::type;
 
 } // namespace bitschema
 ```
 
 ### Constraints & Assumptions
 - **CV-Ref Qualifiers**: The template argument `T` must have all cv-qualifiers and reference qualifiers removed (e.g., via `std::remove_cvref_t<T>`).
-- The API is only valid when `GetArrayTraits` is `eBoundedArray`.
+- The API is valid when `GetArrayCategory_v<T>` is `eBoundedArray` or `eScalar`.
 
 ---
+
+## Behavior for Scalar vs. Array Types
+
+For a given type `T`, the exposed members of `GetArrayTraits_t<T>` behave as follows:
+
+### Bounded Array (e.g., `U[N]`, `U[M][N]`)
+- `scalar_type`: The leaf element type `U`.
+- `shape`: The integer sequence of sizes (e.g., `std::integer_sequence<std::size_t, N>` or `std::integer_sequence<std::size_t, M, N>`).
+- `size`: The total number of elements (e.g., `N` or `M * N`).
+
+### Scalar (non-array type)
+- `scalar_type`: The type `T` itself.
+- `shape`: `std::integer_sequence<std::size_t>` (empty sequence).
+- `size`: `1`.
 
 ## Member Types & Constants
 

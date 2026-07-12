@@ -23,13 +23,14 @@ constexpr std::size_t Bits() noexcept {
 		"Cannot query bits of unbounded array or pointer type."
 	);
 
-	if constexpr (array_cat == bitschema::ArrayCategory::eBoundedArray) {
-		using ArrayTraits = bitschema::GetArrayTraits_t<U>;
-		using ScalarType = typename ArrayTraits::scalar_type;
-		return ArrayTraits::size * ScalarType::bitschema_traits::num_bits;
-	} else if constexpr (array_cat == bitschema::ArrayCategory::eScalar) {
-		return U::bitschema_traits::num_bits;
-	}
+	using ArrayTraits = bitschema::GetArrayTraits_t<U>;
+	using ScalarType = typename ArrayTraits::scalar_type;
+	static_assert(
+		bitschema::GetTypeCategory_v<ScalarType> != bitschema::TypeCategory::eInvalid,
+		"Type is not a valid BitSchema type (must have bitschema_traits)."
+	);
+
+	return ArrayTraits::size * ScalarType::bitschema_traits::num_bits;
 }
 
 template <typename T>

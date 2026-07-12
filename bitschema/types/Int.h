@@ -76,6 +76,7 @@ public:
 	// clang-format off
 	Int() noexcept : v{} { }
 	Int(const Int&) = default;
+	Int& operator=(const Int&) = default;
 	explicit Int(stype val) noexcept : v{val} { clear_invalid_msb(); }
 	// clang-format on
 
@@ -85,7 +86,7 @@ public:
 		std::copy(std::begin(rhs.v), std::end(rhs.v), std::begin(v));
 	}
 
-	constexpr void clear_invalid_msb() noexcept { v[num_words - 1] &= valid_bits_in_msb; }
+	void clear_invalid_msb() noexcept { v[num_words - 1] &= valid_bits_in_msb; }
 
 	template <size_t num_bits_sliced>
 	auto get_slice(size_t offset) const noexcept {
@@ -132,6 +133,8 @@ public:
 		clear_slice(other_bits, offset);
 		set_slice_cleared(src, offset);
 	}
+
+	bool operator==(const Int &) const = default;
 };
 
 template <size_t num_bits>

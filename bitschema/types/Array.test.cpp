@@ -28,4 +28,11 @@ TEST(Array, StaticAssertion) {
 		std::is_same_v<typename Traits3D::shape, std::integer_sequence<std::size_t, 4, 3, 2>>
 	);
 	static_assert(Traits3D::size == 24);
+
+	// Scalar type (non-array)
+	using Scalar = float;
+	using TraitsScalar = bs::GetArrayTraits_t<Scalar>;
+	static_assert(std::is_same_v<typename TraitsScalar::scalar_type, float>);
+	static_assert(std::is_same_v<typename TraitsScalar::shape, std::integer_sequence<std::size_t>>);
+	static_assert(TraitsScalar::size == 1);
 }

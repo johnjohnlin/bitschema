@@ -48,6 +48,7 @@ using namespace bitschema;
 
 struct Status {
 	enum etype { eOk = 0b00, eFail = 0b01, eRetry = 0b10 };
+	BITSCHEMA_ENUM_BITS(Status, 10)
 	BITSCHEMA_ENUM_MEMBERS(eOk, eFail, eRetry)
 };
 

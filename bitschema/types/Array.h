@@ -11,11 +11,9 @@
 
 namespace bitschema {
 
-namespace detail {
-
 // Base case: T is not a C-style array
 template <typename T, std::size_t... Dims>
-struct ArrayTraitsImpl {
+struct GetArrayTraits {
 	struct type {
 		using scalar_type = T;
 		using shape = std::integer_sequence<std::size_t, Dims...>;
@@ -25,18 +23,8 @@ struct ArrayTraitsImpl {
 
 // Recursive case: T is a C-style bounded array (T_elem[N])
 template <typename T, size_t Dim0, std::size_t... Dims>
-struct ArrayTraitsImpl<T[Dim0], Dims...> {
-	using type = detail::ArrayTraitsImpl<T, Dims..., Dim0>::type;
-};
-
-}  // namespace detail
-
-template <typename T>
-struct GetArrayTraits;
-
-template <typename T, std::size_t N>
-struct GetArrayTraits<T[N]> {
-	using type = detail::ArrayTraitsImpl<T[N]>::type;
+struct GetArrayTraits<T[Dim0], Dims...> {
+	using type = GetArrayTraits<T, Dims..., Dim0>::type;
 };
 
 template <typename T>
