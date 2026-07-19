@@ -6,10 +6,10 @@ Includes helper operators for simulating Verilog brace concatenation (`{b, c, d}
 
 ```cpp
 template <size_t... Bits, bool... Signed>
-constexpr UInt<(Bits + ...)> Concat(const Int<Bits, Signed>&... args);
+const UInt<(Bits + ...)> Concat(const Int<Bits, Signed>&... args);
 
 template <size_t SrcBits, bool SrcSigned, size_t... Bits, bool... Signed>
-constexpr void Unconcat(const Int<SrcBits, SrcSigned>& src, Int<Bits, Signed>&... dests);
+const void Unconcat(const Int<SrcBits, SrcSigned>& src, Int<Bits, Signed>&... dests);
 ```
 
 ### Constraints & Rules

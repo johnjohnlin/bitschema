@@ -43,7 +43,7 @@ std::string lookup_enum_string(
 	if (it != dict.end()) {
 		return it->second;
 	}
-	return "BITSCHEMA_INVALUE_ENUM";
+	return "BITSCHEMA_INVALID_ENUM";
 }
 
 }  // namespace detail

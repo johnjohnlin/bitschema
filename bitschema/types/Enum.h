@@ -57,12 +57,6 @@ std::string lookup_enum_string(uint64_t val, const std::unordered_map<uint64_t, 
 	} \
 	bool operator!=(etype rhs) const noexcept { \
 		return !(*this == rhs); \
-	} \
-	bool operator==(itype rhs) const noexcept { \
-		return v == rhs; \
-	} \
-	bool operator!=(itype rhs) const noexcept { \
-		return !(*this == rhs); \
 	}
 
 #define BITSCHEMA_ENUM_BITS(E, N) \

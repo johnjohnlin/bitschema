@@ -12,7 +12,7 @@
 namespace bitschema {
 
 template <size_t... Bits, bool... Signed>
-constexpr UInt<(Bits + ...)> Concat(const Int<Bits, Signed> &...args) {
+const UInt<(Bits + ...)> Concat(const Int<Bits, Signed> &...args) {
 	static_assert(sizeof...(args) > 0, "Concat requires at least one argument");
 	UInt<(Bits + ...)> result;
 	size_t offset = (Bits + ...);
@@ -21,7 +21,7 @@ constexpr UInt<(Bits + ...)> Concat(const Int<Bits, Signed> &...args) {
 }
 
 template <size_t SrcBits, bool SrcSigned, size_t... Bits, bool... Signed>
-constexpr void Unconcat(const Int<SrcBits, SrcSigned> &src, Int<Bits, Signed> &...dests) {
+void Unconcat(const Int<SrcBits, SrcSigned> &src, Int<Bits, Signed> &...dests) {
 	static_assert(
 		(Bits + ... + 0) == SrcBits, "Total bitwidth of destinations must equal source bitwidth"
 	);

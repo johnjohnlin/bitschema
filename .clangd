@@ -1,0 +1,8 @@
+CompileFlags:
+  Add:
+   - -Wall
+   - -I.
+   - -Wextra
+   - -Wpedantic
+   - -Wno-sign-compare
+   - -Wno-unused-const-variable

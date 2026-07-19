@@ -108,11 +108,9 @@ TEST(EnumTest, ComparisonOperators) {
 	EXPECT_TRUE(s1 != TestEnum::eB);
 	EXPECT_FALSE(s1 != TestEnum::eA);
 
-	// Wrapper vs itype
-	EXPECT_TRUE(s1 == bs::UInt<4>(0));
-	EXPECT_FALSE(s1 == bs::UInt<4>(3));
-	EXPECT_TRUE(s1 != bs::UInt<4>(3));
-	EXPECT_FALSE(s1 != bs::UInt<4>(0));
+	// These shall not be compiled
+	// EXPECT_TRUE(s1 == bs::UInt<4>(0));
+	// EXPECT_TRUE(s1 == 0);
 }
 
 TEST(EnumTest, StringConversion) {
@@ -122,7 +120,7 @@ TEST(EnumTest, StringConversion) {
 
 	// Fallback check
 	TestEnum s_unknown(bs::UInt<4>(7));
-	EXPECT_EQ(s_unknown.to_string(), "BITSCHEMA_INVALUE_ENUM");
+	EXPECT_EQ(s_unknown.to_string(), "BITSCHEMA_INVALID_ENUM");
 
 	// Multiple matches test
 	// 1 match: eOther

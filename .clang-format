@@ -19,3 +19,4 @@ IndentWidth: 4
 PointerAlignment: Right
 TabWidth: 4
 UseTab: ForContinuationAndIndentation
+AlignTrailingComments: false

@@ -83,7 +83,7 @@ If more than 3
 A/B/C/...
 
 If not matched
-BITSCHEMA_INVALUE_ENUM
+BITSCHEMA_INVALID_ENUM
 
 ---
 
