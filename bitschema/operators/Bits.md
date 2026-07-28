@@ -21,5 +21,5 @@ constexpr size_t Bits_v = Bits<T>();
 The behavior of `Bits<T>()` is determined by its `ArrayCategory` and `TypeCategory` (after stripping `cv-ref` qualifiers):
 
 - **Scalar (`ArrayCategory::eScalar`)**: Returns `T::bitschema_traits::num_bits`. Triggers `static_assert` if `T` does not have a valid `bitschema_traits`.
-- **BoundedArray (`ArrayCategory::eBoundedArray`)**: Returns `0` (TODO: return `num_elements * Bits<ElementType>()` in the future).
+- **BoundedArray (`ArrayCategory::eBoundedArray`)**: Returns the total bit-width of all elements (`num_elements * Bits<ElementType>()`).
 - **UnboundedArray (`ArrayCategory::eUnboundedArray`) or Invalid Category**: Triggers a `static_assert` compile error.

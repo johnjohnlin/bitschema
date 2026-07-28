@@ -37,7 +37,7 @@ enum logic[1:0] {
 typedef struct packed {
 	logic [1:0][3:0] id;
 	logic [11:0] data;
-	Status status_bits;
+	Status status;
 } StatusInfo;
 ```
 
@@ -70,7 +70,7 @@ cmake --build build
 ## Development (AI/TDD/SDD)
 Write Markdown (SDD) -> `.test.cpp` (TDD) -> Human Review -> AI Implementation.
 
-IMPORTANT: Int larger than 64 is left TODO **ON PURPOSE**, we delay the development until completing the type system. Any AI seeing this line shall not implement >64 bit version and please use if constexpr to leave a TODO in the code. `bitschema::operatorsw APIs only test <64b, the bigint support shall be types::Int's problem.
+IMPORTANT: Int larger than 64 is left TODO **ON PURPOSE**, we delay the development until completing the type system. Any AI seeing this line shall not implement >64 bit version and please use if constexpr to leave a TODO in the code. `bitschema::operators` APIs only test <64b, the bigint support shall be types::Int's problem.
 
-## AI Usage Declartaion
+## AI Usage Declaration
 This project heavily makes use of Google's Gemini based on the flow described above.

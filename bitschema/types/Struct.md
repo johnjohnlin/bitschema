@@ -78,6 +78,5 @@ struct StatusInfo {
 // Compile-time reflection queries:
 static_assert(StatusInfo::bitschema_traits::num_members == 3);
 static_assert(StatusInfo::bitschema_traits::idx_of::data == 1);
-static_assert(StatusInfo::bitschema_traits::member_bits[1] == 12);
-static_assert(StatusInfo::bitschema_traits::member_offsets[1] == 2); // status is at offset 0 (2 bits)
+static_assert(StatusInfo::bitschema_traits::num_bits == 22);
 ```

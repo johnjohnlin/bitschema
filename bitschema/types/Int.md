@@ -24,8 +24,8 @@ using Logic = Int<1, false>;
 ### Member Functions
 - `constexpr void clear_invalid_msb()`: Clears unused bits in MSW `v[num_words - 1]`.
 - `template <size_t other_bits, bool other_signed> void set_slice(const Int<other_bits, other_signed>& src, size_t offset);`
+- `template <size_t other_bits> auto get_slice(size_t offset) const;`: Extracts `other_bits` starting from `offset`. Returns a `UInt<other_bits>`.
 - `void clear_slice(size_t num_bits_to_clear, size_t offset);`
-- Shift: TODO
 
 ### Constructors
 - `Int(stype)`: Performs sign extension for big signed integers.

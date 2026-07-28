@@ -90,6 +90,8 @@ auto Pack(const T &val) {
 		} else if constexpr (type_cat == bitschema::TypeCategory::eStruct) {
 			constexpr size_t num_members = U::bitschema_traits::num_members;
 			return detail::pack_struct_helper(val, std::make_index_sequence<num_members>{});
+		} else if constexpr (type_cat == bitschema::TypeCategory::eUnion) {
+			return val.v;
 		}
 	}
 }
@@ -126,6 +128,8 @@ void Unpack(const Int<SrcBits, SrcSigned> &src, T &dst) {
 		} else if constexpr (type_cat == bitschema::TypeCategory::eStruct) {
 			constexpr size_t num_members = U::bitschema_traits::num_members;
 			detail::unpack_struct_helper(src, dst, std::make_index_sequence<num_members>{});
+		} else if constexpr (type_cat == bitschema::TypeCategory::eUnion) {
+			dst.v.Assign(src);
 		}
 	}
 }

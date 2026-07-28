@@ -44,11 +44,11 @@ E& operator=(etype val) noexcept;
 E& operator=(itype val) noexcept;
 ```
 
-Note: directly assing integer to enum is forbidden, but you can assign arbirtray or invalid value through assinging the underlying `v`.
+Note: directly assigning an integer to an enum is forbidden, but you can assign arbitrary or invalid values through assigning the underlying `v`.
 
 ```cpp
 E e;
-e = 100;
+// e = 100; // compilation error
 e.v = 100;
 ```
 
@@ -72,18 +72,12 @@ bool operator!=(itype val) const noexcept;
 const std::string to_string() const noexcept;
 ```
 
-If match 1
-A
+The conversion returns a string representing the matching enum member(s).
 
-If match 2 or 3
-A/B
-A/B/C
-
-If more than 3
-A/B/C/...
-
-If not matched
-BITSCHEMA_INVALID_ENUM
+- **1 Match**: Returns the exact member name (e.g., `"A"`).
+- **2 to 3 Matches**: Returns matching members separated by a slash (e.g., `"A/B"` or `"A/B/C"`).
+- **>3 Matches**: Returns the first three matches followed by an ellipsis (e.g., `"A/B/C/..."`).
+- **0 Matches**: Returns `"BITSCHEMA_INVALID_ENUM"`.
 
 ---
 
@@ -111,8 +105,9 @@ struct bitschema_traits {
 		"member1", "member2", ...
 	};
 
-	// Mapping of member values as uint64_t constants
-	static constexpr std::uint64_t enum_values[num_members] = {
+	// Mapping of member values as constants
+	// X is uint64_t or int64_t based on the sign of wrapped etype
+	static constexpr X enum_values[num_members] = {
 		etype::member1, etype::member2, ...
 	};
 };
